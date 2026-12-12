@@ -1,3 +1,4 @@
+import { formatFractionText } from "../utils/fractionText";
 import { useCallback, useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import { useChat, type ChatMessage } from "../hooks/useChat";
@@ -369,7 +370,7 @@ function ChatPanelBody({
           <div key={msg.id} className={`chat-message chat-message-${msg.role}`}>
             {msg.role === "assistant" ? (
               <div className="chat-message-markdown">
-                <ReactMarkdown>{msg.text}</ReactMarkdown>
+                <ReactMarkdown>{formatFractionText(msg.text)}</ReactMarkdown>
               </div>
             ) : (
               <p>{msg.text}</p>
@@ -388,7 +389,7 @@ function ChatPanelBody({
             {msg.role === "error" && <ErrorReportLink errorText={msg.text} />}
           </div>
         ))}
-        {streamingText && <div className="chat-message chat-message-assistant"><ReactMarkdown>{streamingText}</ReactMarkdown></div>}
+        {streamingText && <div className="chat-message chat-message-assistant"><ReactMarkdown>{formatFractionText(streamingText)}</ReactMarkdown></div>}
 
         {isSending && (
           <Spinner label={isQueued ? "Waiting for another response to finish…" : "Thinking…"} />
