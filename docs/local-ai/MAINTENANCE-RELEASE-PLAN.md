@@ -29,3 +29,9 @@ Second-computer testing skipped by owner. No implication of testing on other har
 ## Current next action
 
 Resolve release baseline differences and prepare the concrete reviewed package changes before any submission. App maintenance behavior passed; package release preparation is not yet complete. Draft PR can be reviewed now. Store remains unchanged.
+
+## Production baseline reconciliation completed
+
+Cherry-picked the four missing published-release commits 61d8510, d929702, 7bfb731, ac9cb9e into maintenance as 7109416,788c68c,44f72b1,ceb66fb. Rust feature/capability configurations, integrated build/packager scripts, inference guardrails and MessageActions now match ac9cb9e exactly (targeted git diff empty). Baseline Store version restored to1.0.3.0; not a new submission version. Preserved current master public docs and .dev-launch name; did not revert to old release documentation.
+
+Typecheck/lint passed; 4 fraction tests and10 inference/SSE tests passed after reconciliation. Prior native4501b98 artifact predates restored production guards, so rebuild/recheck needed before release. Tracker/curriculum/OCR excluded. Next hosted development build should record integratedOnly:true; final Store version still requires checking Partner Center before candidate packaging. No merge/submission.
