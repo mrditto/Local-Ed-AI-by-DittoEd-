@@ -22,6 +22,7 @@ export function formatFractionText(markdown: string): string {
       (original, ...groups: unknown[]) => {
         const body = groups.slice(0, 4).find(value => typeof value === "string") as string;
         const converted = convert(body)
+          .replace(/\\(?:qquad|quad)\b/g, " ")
           .replace(/\\times\b/g, "×")
           .replace(/\\div\b/g, "÷");
         return converted !== body && !/[\\{}]/.test(converted) ? converted.trim() : original;

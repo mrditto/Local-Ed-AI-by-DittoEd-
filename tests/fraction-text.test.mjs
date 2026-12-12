@@ -22,3 +22,7 @@ test('actual lesson screenshot fractions and multiplication are readable', () =>
  assert.equal(format(String.raw`For $\frac{1}{3}$ and $\frac{2}{5}$`), 'For 1/3 and 2/5');
  assert.equal(format(String.raw`$1 \div 2 = \frac{1}{2}$`), '1 ÷ 2 = 1/2');
 });
+
+test('live model spacing commands disappear inside converted math', () => {
+ assert.equal(format(String.raw`\[\frac{1}{2}, \quad \frac{2}{4}, \qquad \frac{3}{6}\]`), '1/2,   2/4,   3/6');
+});
