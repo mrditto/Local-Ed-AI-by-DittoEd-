@@ -1,0 +1,23 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import vm from 'node:vm';
+import ts from 'typescript';
+const compile=async file=>new vm.SourceTextModule(ts.transpileModule(await fs.readFile(new URL(file,import.meta.url),'utf8'),{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText);
+const model=await compile('../src/progress/model.ts'); await model.link(()=>{throw Error('Unexpected model import');}); await model.evaluate();
+const csv=await compile('../src/progress/csv.ts'); await csv.link(name=>name==='./model'?model:Promise.reject(Error(name))); await csv.evaluate();
+const {csvCell,progressCsv}=csv.namespace;
+const {goal,createBackup,parseBackup,validateProgressData}=model.namespace;
+test('CSV safely quotes cells, preserves multiline notes and neutralizes spreadsheet formulas',()=>{
+ assert.equal(csvCell('a,"b"\nc'),'"a,""b""\nc"');
+ for(const input of ['=1+1',' +SUM(A1)','-1+1','@SUM(A1)','\tvalue']) assert.ok(csvCell(input).startsWith('"\''));
+ assert.equal(csvCell(0),'"0"'); assert.equal(csvCell(null),'""');
+ const data={goal,rows:[{date:'2026-12-18',correct:0,attempted:10,context:'Visual cue',notes:'=1+1\n"Quoted", text'}]};
+ const exported=progressCsv(data,'Reading');
+ assert.ok(exported.startsWith('\uFEFF')); assert.ok(exported.includes('"Visual cue"'));
+ assert.ok(exported.includes('"\'=1+1\n""Quoted"", text"'));
+ assert.equal(data.rows[0].notes,'=1+1\n"Quoted", text');
+ assert.deepEqual(parseBackup(createBackup(data,'goal'), 'goal'),data);
+ assert.throws(()=>validateProgressData({...data,rows:[{...data.rows[0],notes:'x'.repeat(501)}]}));
+ assert.throws(()=>validateProgressData({...data,rows:[{...data.rows[0],context:5}]}));
+});

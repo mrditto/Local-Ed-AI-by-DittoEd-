@@ -1,0 +1,89 @@
+name: goal-progress-preview
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/curriculum-materials]
+    paths:
+      - .github/workflows/progress-preview.yml
+      - src/**
+      - scripts/build-progress-*.mjs
+      - src-tauri/tauri.progress-preview.conf.json
+      - package.json
+      - package-lock.json
+      - tests/progress-*.test.mjs
+      - tests/fraction-text.test.mjs
+      - vite.progress-app.config.ts
+
+permissions:
+  contents: read
+
+concurrency:
+  group: goal-progress-preview-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  windows-preview:
+    runs-on: windows-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+      - run: npm ci
+      - run: npm run ocr:assets
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run test:progress
+      - run: node --test tests/fraction-text.test.mjs
+      - run: npm run test:inference
+      - run: npm run test:materials
+      - name: Verify preview identity and production flag isolation
+        shell: pwsh
+        run: |
+          $config = Get-Content src-tauri/tauri.progress-preview.conf.json -Raw | ConvertFrom-Json
+          if ($config.identifier -ne 'com.dittoed.localai.progress.preview') { throw 'Unexpected preview identity.' }
+          if ($config.build.beforeBuildCommand -ne 'npm run build:progress-preview') { throw 'Unexpected preview build command.' }
+          if ($config.build.frontendDist -ne '../local-ai-data/progress-app-preview-dist') { throw 'Unexpected preview output.' }
+      - name: Prepare tracker-only resource placeholder (no AI engine/model download)
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force src-tauri/resources/local-ai-runtime | Out-Null
+          'Tracker/file-dialog testing only. No AI engine or model is bundled in this artifact.' | Set-Content src-tauri/resources/local-ai-runtime/TRACKER-PREVIEW.txt
+      - name: Build native preview only (no installer, model download or Store package)
+        run: npm run tauri:progress-preview -- --online
+      - name: Assemble preview artifact and verify receipt
+        shell: pwsh
+        run: |
+          $receipt = Get-Content local-ai-data/progress-native-latest.json -Raw | ConvertFrom-Json
+          if ($receipt.status -ne 'built-not-tested' -or $receipt.identifier -ne 'com.dittoed.localai.progress.preview' -or $receipt.sourceCommit -ne $env:GITHUB_SHA) { throw 'Preview receipt mismatch.' }
+          $binary = 'local-ai-data/progress-native-target/release/educatorllm.exe'
+          if ((Get-FileHash -LiteralPath $binary -Algorithm SHA256).Hash.ToLowerInvariant() -ne $receipt.sha256) { throw 'Executable hash mismatch.' }
+          New-Item -ItemType Directory -Force local-ai-data/progress-preview-artifact | Out-Null
+          Copy-Item -LiteralPath $binary -Destination local-ai-data/progress-preview-artifact/educatorllm.exe
+          Copy-Item -LiteralPath src-tauri/resources/local-ai-runtime -Destination local-ai-data/progress-preview-artifact/local-ai-runtime -Recurse
+          Copy-Item -LiteralPath local-ai-data/progress-native-latest.json -Destination local-ai-data/progress-preview-artifact/build-receipt.json
+          Copy-Item -LiteralPath docs/local-ai/PROGRESS-PREVIEW-TESTING.md -Destination local-ai-data/progress-preview-artifact/README.md
+          Copy-Item -LiteralPath docs/local-ai/PROGRESS-PROTOTYPE-NOTICES.md -Destination local-ai-data/progress-preview-artifact/THIRD-PARTY-NOTICES.md
+          Copy-Item -LiteralPath LICENSE -Destination local-ai-data/progress-preview-artifact/LICENSE
+      - uses: actions/upload-artifact@v4
+        with:
+          name: local-ed-ai-goal-progress-preview
+          path: local-ai-data/progress-preview-artifact/
+          if-no-files-found: error
+          retention-days: 14
+      - name: Preserve build diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: goal-progress-preview-diagnostics
+          path: |
+            local-ai-data/progress-native-*.log
+            local-ai-data/progress-native-latest.json
+          if-no-files-found: ignore
+          retention-days: 14

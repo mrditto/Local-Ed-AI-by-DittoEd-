@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import { PromptLibrary } from "./components/PromptLibrary";
 import { ChatPanel } from "./components/ChatPanel";
 import { PromptWizard } from "./components/PromptWizard";
@@ -27,6 +27,9 @@ import { integratedBuild } from "./api/inference/backend";
 import { IntegratedSetup } from "./components/IntegratedSetup";
 import type { CurriculumSourceRef } from "./utils/curriculumSources";
 
+const progressPreviewEnabled = import.meta.env.VITE_GOAL_PROGRESS_PREVIEW === "true";
+const ProgressWorkspace = progressPreviewEnabled ? lazy(() => import("./progress/ProgressWorkspace").then(module=>({default:module.ProgressWorkspace}))) : null;
+
 type View =
   | "library"
   | "wizard"
@@ -35,7 +38,8 @@ type View =
   | "settings"
   | "personalize"
   | "iep-assistant"
-  | "history";
+  | "history"
+  | "progress";
 
 type SetupStage = "checking" | "ollama" | "model" | "ready";
 
@@ -320,16 +324,18 @@ function App() {
     setView("library");
   }
 
-  const showSetupFlow = setupStage !== "ready";
+  const showIntegratedStartup = integratedBuild && !integratedReady;
+  const showSetupFlow = setupStage !== "ready" || showIntegratedStartup;
   const isStarterModelDownloading = starterModelDownloadState !== null;
   const activeStarterModelDownload = starterModelDownloadState;
 
-  if (integratedBuild && !integratedReady) {
-    return <main className="app-shell app-shell-setup"><IntegratedSetup onDone={() => setIntegratedReady(true)} autoLoad /></main>;
-  }
-
   return (
-    <main className={`app-shell ${showSetupFlow ? "app-shell-setup" : ""}`.trim()}>
+    <main className={`app-shell ${showSetupFlow && view !== "progress" ? "app-shell-setup" : ""}`.trim()}>
+      {showIntegratedStartup && <div hidden={view === "progress"}>
+        {progressPreviewEnabled && <Button onClick={()=>setView("progress")}>Open Goal Progress preview — no AI required</Button>}
+        <IntegratedSetup onDone={() => setIntegratedReady(true)} autoLoad />
+      </div>}
+      {ProgressWorkspace && view === "progress" && <Suspense fallback={<Spinner label="Opening Goal Progress…" />}><ProgressWorkspace onBack={backToLibrary}/></Suspense>}
       {showSetupFlow && setupStage === "checking" && (
         <section className="setup-screen">
           <div className="setup-card">
@@ -528,11 +534,12 @@ function App() {
         </section>
       )}
 
-      {!showSetupFlow && view !== "settings" && view !== "personalize" && (
+      {!showSetupFlow && view !== "settings" && view !== "personalize" && view !== "progress" && (
         <div className="app-toolbar">
           <Button variant="ghost" onClick={() => setView("history")}>
             History
           </Button>
+          {progressPreviewEnabled && <Button variant="ghost" onClick={()=>setView("progress")}>Goal Progress preview</Button>}
           <Button variant="ghost" onClick={() => setView("personalize")}>
             Personalize
           </Button>
@@ -579,6 +586,7 @@ function App() {
           onSelectPrompt={openPrompt}
           onAskAssistant={openAssistant}
           onOpenIepAssistant={openIepAssistant}
+          onOpenProgress={progressPreviewEnabled ? ()=>setView("progress") : undefined}
         />
       )}
     </main>

@@ -7,6 +7,8 @@ const host = process.env.TAURI_DEV_HOST;
 // https://vite.dev/config/
 export default defineConfig(async () => ({
   plugins: [react()],
+  // Unfinished tracker stays out of normal development/release builds.
+  define: { "import.meta.env.VITE_GOAL_PROGRESS_PREVIEW": JSON.stringify("false") },
 
   // Vite options tailored for Tauri development and only applied in `tauri dev` or `tauri build`
   //

@@ -7,6 +7,7 @@ interface PromptLibraryProps {
   onSelectPrompt: (prompt: Prompt) => void;
   onAskAssistant: () => void;
   onOpenIepAssistant: () => void;
+  onOpenProgress?: () => void;
 }
 
 const CATEGORY_ORDER: PromptCategory[] = [
@@ -20,7 +21,7 @@ const CATEGORY_ORDER: PromptCategory[] = [
   "admin",
 ];
 
-export function PromptLibrary({ onSelectPrompt, onAskAssistant, onOpenIepAssistant }: PromptLibraryProps) {
+export function PromptLibrary({ onSelectPrompt, onAskAssistant, onOpenIepAssistant, onOpenProgress }: PromptLibraryProps) {
   const sections = CATEGORY_ORDER
     .map((category) => ({
       category,
@@ -64,6 +65,9 @@ export function PromptLibrary({ onSelectPrompt, onAskAssistant, onOpenIepAssista
           <section key={category} className="prompt-library-section">
             <h2 className="prompt-library-section-title">{CATEGORY_LABEL[category]}</h2>
             <div className="prompt-grid">
+              {category === "sped" && onOpenProgress && <Card className="prompt-card" role="button" tabIndex={0} onClick={onOpenProgress} onKeyDown={e=>{if(e.key === "Enter" || e.key === " "){e.preventDefault();onOpenProgress();}}}>
+                <span className="prompt-card-category">Special education · Preview</span><h3 className="prompt-card-title">Goal Progress</h3><p className="prompt-card-description">Record fictional observations, graph goal progress and prepare reports. Works without the AI model.</p>
+              </Card>}
               {category === "sped" && (
                 <Card
                   className="prompt-card iep-assistant-card"

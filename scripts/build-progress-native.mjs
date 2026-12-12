@@ -1,0 +1,25 @@
+import { spawn } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+if(process.platform !== 'win32') throw Error('This isolated preview build requires Windows.');
+if(process.argv.slice(2).some(arg=>arg !== '--online')) throw Error('Only --online is supported; this script never builds production.');
+const cargoArgs=process.argv.includes('--online') ? ['--locked'] : ['--offline','--locked'];
+fs.mkdirSync('local-ai-data',{recursive:true});
+const stamp=new Date().toISOString().replace(/[:.]/g,'-');
+const logPath=`local-ai-data/progress-native-${stamp}.log`;
+const log=fs.createWriteStream(logPath);
+const target=path.resolve('local-ai-data/progress-native-target');
+const receiptPath='local-ai-data/progress-native-latest.json';
+const receipt={status:'building',startedAt:new Date().toISOString(),identifier:'com.dittoed.localai.progress.preview',sourceCommit:process.env.GITHUB_SHA ?? null,runId:process.env.GITHUB_RUN_ID ?? null,logPath,target};
+fs.writeFileSync(receiptPath,JSON.stringify(receipt,null,2));
+console.log(`Isolated development build; log: ${logPath}`);
+const child=spawn(process.execPath,['node_modules/@tauri-apps/cli/tauri.js','build','--config','src-tauri/tauri.progress-preview.conf.json','--features','integrated-only','--no-bundle','--ci','--',...cargoArgs],{env:{...process.env,CARGO_TARGET_DIR:target},stdio:['ignore','pipe','pipe']});
+for(const stream of [child.stdout,child.stderr]) stream.on('data',chunk=>{process.stdout.write(chunk);log.write(chunk);});
+child.on('error',error=>{log.end(String(error));fs.writeFileSync(receiptPath,JSON.stringify({...receipt,status:'failed',error:String(error)},null,2));process.exitCode=1;});
+child.on('close',code=>{
+  const binary=path.join(target,'release','educatorllm.exe');
+  const built=code === 0 && fs.existsSync(binary);
+  fs.writeFileSync(receiptPath,JSON.stringify({...receipt,status:built?'built-not-tested':'failed',exitCode:code,finishedAt:new Date().toISOString(),...(built?{binary,sha256:crypto.createHash('sha256').update(fs.readFileSync(binary)).digest('hex')}: {})},null,2));
+  log.end(); process.exitCode=built?0:code || 1;
+});

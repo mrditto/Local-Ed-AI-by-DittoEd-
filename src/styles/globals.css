@@ -81,6 +81,21 @@ body {
 .setup-card-models {
   width: min(100%, 980px);
 }
+.integrated-setup-screen {
+  align-items: flex-start;
+}
+.integrated-loading-status {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  padding: 16px;
+  border: 1px solid var(--color-primary);
+  border-radius: 8px;
+  background: var(--color-surface);
+}
+.integrated-loading-status p {
+  margin: 10px 0;
+}
 .setup-lede {
   margin: 0;
   color: var(--color-text-muted);

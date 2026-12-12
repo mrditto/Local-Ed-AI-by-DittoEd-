@@ -1,3 +1,4 @@
+import { formatFractionText } from "./fractionText";
 import {
   AlignmentType,
   HeadingLevel,
@@ -57,7 +58,7 @@ export interface SaveFileResult {
 
 export async function saveGeneratedFile(
   bytes: Uint8Array,
-  opts: { baseFilename: string; extension: "docx" | "pdf"; dialogTitle: string; mimeType: string },
+  opts: { baseFilename: string; extension: "docx" | "pdf" | "csv" | "json"; dialogTitle: string; mimeType: string },
 ): Promise<SaveFileResult> {
   const fileName = `${opts.baseFilename}.${opts.extension}`;
 
@@ -65,7 +66,7 @@ export async function saveGeneratedFile(
     const filePath = await save({
       title: opts.dialogTitle,
       defaultPath: fileName,
-      filters: [{ name: opts.extension === "docx" ? "Word" : "PDF", extensions: [opts.extension] }],
+      filters: [{ name: {docx:"Word",pdf:"PDF",csv:"CSV spreadsheet",json:"JSON backup"}[opts.extension], extensions: [opts.extension] }],
     });
     if (!filePath) return { ok: false, cancelled: true };
     await writeFile(filePath, bytes);
@@ -78,7 +79,7 @@ export async function saveGeneratedFile(
   a.href = url;
   a.download = fileName;
   a.click();
-  URL.revokeObjectURL(url);
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   return { ok: true };
 }
 
@@ -89,10 +90,10 @@ export async function saveGeneratedFile(
 export async function copyToClipboard(text: string): Promise<boolean> {
   try {
     if (isTauriRuntime()) {
-      await writeTauriClipboardText(text);
+      await writeTauriClipboardText(formatFractionText(text));
       return true;
     }
-    await navigator.clipboard.writeText(text);
+    await navigator.clipboard.writeText(formatFractionText(text));
     return true;
   } catch {
     return false;
@@ -138,7 +139,7 @@ function parseInlineRuns(text: string): MdRun[] {
 }
 
 export function parseMarkdownBlocks(markdown: string): MdBlock[] {
-  const lines = markdown.replace(/\r\n/g, "\n").split("\n");
+  const lines = formatFractionText(markdown).replace(/\r\n/g, "\n").split("\n");
   const blocks: MdBlock[] = [];
   let paragraphLines: string[] = [];
   let listItems: MdRun[][] = [];

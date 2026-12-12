@@ -1,0 +1,22 @@
+.progress-workspace { font-family: "Segoe UI", sans-serif; color: #26313a; background: #f5f6f3; line-height: 1.5; }
+.progress-workspace * { box-sizing: border-box; }
+.progress-workspace { margin: 0; }
+.progress-workspace { max-width: 1000px; padding: 24px; margin: auto; }
+.progress-workspace header { padding: 12px 0; }
+.progress-workspace h1 { font-size: 2rem; margin: 4px 0; } .progress-workspace h2 { font-size: 1.2rem; margin-top: 0; }
+.progress-workspace section { padding: 24px; margin: 16px 0; border: 1px solid #dce1df; border-radius: 12px; background: white; }
+.progress-workspace .prototype-notice { padding: 12px; background: #fff0cc; border-radius: 8px; }
+.progress-workspace form { display: flex; flex-wrap: wrap; align-items: end; gap: 14px; }
+.progress-workspace label { display: flex; flex-direction: column; gap: 5px; } .progress-workspace input { font: inherit; padding: 8px; min-height: 44px; max-width: 100%; border: 1px solid #809098; border-radius: 5px; }
+.progress-workspace input[type=number] { width: 95px; } .progress-workspace .checkbox { flex-direction: row; align-items: center; min-height: 44px; } .progress-workspace input[type=checkbox] { min-height: auto; }
+.progress-workspace button { font: inherit; padding: 10px 16px; background: #1f4e8c; border: 0; border-radius: 6px; color: white; cursor: pointer; min-height: 44px; }
+.progress-workspace button:disabled { opacity: 0.55; cursor: default; }
+.progress-workspace fieldset { display: grid; gap: 12px; min-width: 0; width: 100%; border: 1px solid #dce1df; }
+.progress-workspace textarea { font: inherit; padding: 8px; min-height: 100px; width: 100%; }
+.progress-workspace select { font: inherit; padding: 10px; min-height: 44px; max-width: 100%; border: 1px solid #809098; border-radius: 5px; }
+.progress-workspace details > summary { cursor: pointer; padding: 8px 0; }
+.progress-workspace :focus-visible { outline: 3px solid #bd6800; outline-offset: 3px; }
+.progress-workspace .error { color: #a12020; } .progress-workspace .chart { width: 100%; min-width: 0; }
+.progress-workspace .table-scroll { overflow-x: auto; } .progress-workspace table { width: 100%; border-collapse: collapse; text-align: left; } .progress-workspace th, .progress-workspace td { padding: 10px; border-bottom: 1px solid #ddd; } .progress-workspace caption { text-align: left; padding-bottom: 12px; }
+.progress-workspace td { overflow-wrap: anywhere; min-width: 90px; max-width: 260px; } .progress-workspace td p { white-space: pre-wrap; }
+@media(max-width: 500px) { .progress-workspace { padding: 12px; } .progress-workspace section { padding: 14px; } }

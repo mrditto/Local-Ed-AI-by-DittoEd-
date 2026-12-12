@@ -1,0 +1,13 @@
+{
+  "productName": "Local Ed AI Goal Progress Preview",
+  "identifier": "com.dittoed.localai.progress.preview",
+  "app": {
+    "windows": [{"label":"main","title":"Local Ed AI Goal Progress Preview","width":1100,"height":800}],
+    "security": {"capabilities":["integrated-only"]}
+  },
+  "build": {
+    "beforeBuildCommand":"npm run build:progress-preview",
+    "frontendDist":"../local-ai-data/progress-app-preview-dist"
+  },
+  "bundle": {"resources":{"resources/local-ai-runtime/":"local-ai-runtime/"}}
+}
