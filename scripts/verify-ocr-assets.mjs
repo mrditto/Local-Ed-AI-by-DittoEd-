@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { createHash } from "node:crypto";
 const root = path.resolve(import.meta.dirname, ".."),
-  folder = path.join(root, "dist/ocr");
+  folder = path.resolve(root, process.argv[2] ?? "dist", "ocr");
 const pin = JSON.parse(await fs.readFile(path.join(root, "config/ocr-artifacts.json"), "utf8"));
 const inventory = JSON.parse(await fs.readFile(path.join(folder, "inventory.json"), "utf8"));
 if (inventory.engineVersion !== pin.engineVersion || inventory.coreVersion !== pin.coreVersion)
