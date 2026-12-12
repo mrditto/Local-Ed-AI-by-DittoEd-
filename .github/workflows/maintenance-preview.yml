@@ -1,0 +1,67 @@
+name: maintenance-preview
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [fix/fractions-startup]
+    paths:
+      - .github/workflows/maintenance-preview.yml
+      - src/**
+      - tests/fraction-text.test.mjs
+
+permissions:
+  contents: read
+
+concurrency:
+  group: maintenance-preview-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  windows-maintenance:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: node --test tests/fraction-text.test.mjs
+      - run: npm run test:inference
+      - name: Verify development identity and prepare placeholder
+        shell: pwsh
+        run: |
+          $config=Get-Content src-tauri/tauri.integrated.conf.json -Raw | ConvertFrom-Json
+          if($config.identifier -ne 'com.dittoed.localai.integrated.dev'){throw 'Wrong development identity'}
+          if($config.build.beforeBuildCommand -ne 'npm run build:integrated'){throw 'Wrong frontend command'}
+          New-Item -ItemType Directory -Force src-tauri/resources/local-ai-runtime | Out-Null
+          Set-Content src-tauri/resources/local-ai-runtime/MAINTENANCE-PREVIEW.txt 'Development executable only. Reuse verified existing runtime/model locally. Not a release package.'
+      - name: Build development executable only
+        run: node scripts/build-integrated-release.mjs --online
+      - name: Assemble development artifact
+        shell: pwsh
+        run: |
+          $receipt=Get-Content local-ai-data/integrated-build.json -Raw | ConvertFrom-Json
+          if($receipt.identifier -ne 'com.dittoed.localai.integrated.dev'){throw 'Wrong receipt identity'}
+          $hash=(Get-FileHash src-tauri/target/release/educatorllm.exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          if($hash -ne $receipt.sha256){throw 'Binary hash mismatch'}
+          $receipt | Add-Member -NotePropertyName sourceCommit -NotePropertyValue $env:GITHUB_SHA
+          $receipt | Add-Member -NotePropertyName status -NotePropertyValue 'built-not-tested'
+          New-Item -ItemType Directory -Force local-ai-data/maintenance-artifact | Out-Null
+          $receipt | ConvertTo-Json | Set-Content local-ai-data/maintenance-artifact/build-receipt.json
+          Copy-Item src-tauri/target/release/educatorllm.exe local-ai-data/maintenance-artifact/
+          Copy-Item docs/local-ai/MAINTENANCE-FRACTIONS-STARTUP.md local-ai-data/maintenance-artifact/README.md
+          Copy-Item LICENSE local-ai-data/maintenance-artifact/
+          Copy-Item src-tauri/resources/local-ai-runtime local-ai-data/maintenance-artifact/ -Recurse
+      - uses: actions/upload-artifact@v4
+        with:
+          name: local-ed-ai-maintenance-preview
+          path: local-ai-data/maintenance-artifact/
+          if-no-files-found: error
+          retention-days: 14
