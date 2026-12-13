@@ -1,0 +1,60 @@
+name: maintenance-production-executable
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [fix/fractions-startup]
+    paths:
+      - .github/workflows/maintenance-production.yml
+      - src-tauri/gen/windows/bundle.config.json
+
+permissions:
+  contents: read
+
+jobs:
+  production-executable:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: node --test tests/fraction-text.test.mjs
+      - run: npm run test:inference
+      - name: Verify candidate version and integrated-only configuration
+        shell: pwsh
+        run: |
+          $version=(Get-Content src-tauri/gen/windows/bundle.config.json -Raw | ConvertFrom-Json).version
+          if($version -ne '1.0.4.0'){throw 'Wrong candidate version'}
+          $config=Get-Content src-tauri/tauri.store-integrated.conf.json -Raw | ConvertFrom-Json
+          if($config.app.security.capabilities -notcontains 'integrated-only'){throw 'Missing integrated-only capability'}
+          New-Item -ItemType Directory -Force src-tauri/resources/local-ai-runtime | Out-Null
+          Set-Content src-tauri/resources/local-ai-runtime/PACKAGE-STAGING-REQUIRED.txt 'Executable only. Stage verified runtime and model and run actual package validation before upload.'
+      - name: Build production executable without publishing
+        run: node scripts/build-integrated-release.mjs --production --online
+      - name: Record and verify production executable receipt
+        shell: pwsh
+        run: |
+          $r=Get-Content local-ai-data/integrated-build.json -Raw | ConvertFrom-Json
+          if($r.identifier -ne 'com.educatorllm.app' -or $r.integratedOnly -ne $true){throw 'Wrong production build receipt'}
+          if((Get-FileHash src-tauri/target/release/educatorllm.exe -Algorithm SHA256).Hash.ToLowerInvariant() -ne $r.sha256){throw 'EXE hash mismatch'}
+          $r | Add-Member -NotePropertyName sourceCommit -NotePropertyValue $env:GITHUB_SHA
+          $r | Add-Member -NotePropertyName packageVersion -NotePropertyValue '1.0.4.0'
+          $r | Add-Member -NotePropertyName status -NotePropertyValue 'executable-only-not-upload-ready'
+          New-Item -ItemType Directory -Force local-ai-data/production-executable | Out-Null
+          $r | ConvertTo-Json | Set-Content local-ai-data/production-executable/integrated-build.json
+          Copy-Item src-tauri/target/release/educatorllm.exe local-ai-data/production-executable/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: local-ed-ai-production-executable-1.0.4.0
+          path: local-ai-data/production-executable/
+          if-no-files-found: error
+          retention-days: 14
