@@ -8,7 +8,7 @@ interface ModelStatus { id: string; filename: string; bytes: number; installed: 
 interface SetupStatus { models: ModelStatus[]; selected: string | null; active: string | null }
 export function IntegratedSetup({ onDone, autoLoad = false }: { onDone: () => void; autoLoad?: boolean }) {
   const [status, setStatus] = useState<SetupStatus | null>(null);
-  const [busy, setBusy] = useState<string | null>(null);
+  const [busy, setBusy] = useState<string | null>("Checking your local AI…");
   const [error, setError] = useState("");
   useEffect(() => {
     let disposed = false;
@@ -41,8 +41,14 @@ export function IntegratedSetup({ onDone, autoLoad = false }: { onDone: () => vo
     } catch (e) { setError(String(e)); setStatus(await invoke<SetupStatus>("integrated_setup_status")); }
     finally { setBusy(null); }
   }
-  return <section className="setup-screen"><div className="setup-card setup-card-models">
-    <h1>Local Ed AI integrated setup</h1>
+  return <section className="setup-screen integrated-setup-screen"><div className="setup-card setup-card-models">
+    <h1>{autoLoad ? "Opening Local Ed AI" : "Local Ed AI integrated setup"}</h1>
+    {busy && <div className="integrated-loading-status">
+      <Spinner label={busy} />
+      <p>Your AI is preparing on this computer. Please keep this window open.</p>
+      <Button variant="secondary" disabled={!status} onClick={() => void invoke("cancel_integrated_setup")}>Cancel</Button>
+    </div>}
+    {error && <div className="connection-banner connection-banner-error" role="alert">{error}</div>}
     <p className="setup-lede">The local AI engine and default Qwen3.5 4B model are included. Draft offline without installing another AI application.</p>
     <p>The included model is verified before loading. Optional local imports use the exact Q4_K_M files below and preserve your original files.</p>
     <div className="settings-model-tiers">{status?.models.map(model => <article className="model-tier-card" key={model.id}>
@@ -52,8 +58,6 @@ export function IntegratedSetup({ onDone, autoLoad = false }: { onDone: () => vo
       <Button disabled={Boolean(busy)} onClick={() => void run(model, true)}>Import local GGUF</Button>{" "}
       {model.installed && <Button variant="secondary" disabled={Boolean(busy) || status.active === model.id} onClick={() => void run(model, false)}>Load this model</Button>}
     </article>)}</div>
-    {busy && <><Spinner label={busy} /><Button variant="secondary" onClick={() => void invoke("cancel_integrated_setup")}>Cancel</Button></>}
-    {error && <div className="connection-banner connection-banner-error" role="alert">{error}</div>}
     {!status && !busy && <p>Model setup unavailable. Close and reopen the app to retry.</p>}
     {status?.active && !busy && <Button onClick={onDone}>Continue to educator tools</Button>}
     <p className="settings-hint">Models: Apache 2.0. Inference engine: llama.cpp MIT. This is a development build; hardware and educator quality evaluation are still pending.</p>

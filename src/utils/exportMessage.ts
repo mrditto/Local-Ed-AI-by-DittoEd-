@@ -1,3 +1,4 @@
+import { formatFractionText } from "./fractionText";
 import {
   AlignmentType,
   HeadingLevel,
@@ -89,10 +90,10 @@ export async function saveGeneratedFile(
 export async function copyToClipboard(text: string): Promise<boolean> {
   try {
     if (isTauriRuntime()) {
-      await writeTauriClipboardText(text);
+      await writeTauriClipboardText(formatFractionText(text));
       return true;
     }
-    await navigator.clipboard.writeText(text);
+    await navigator.clipboard.writeText(formatFractionText(text));
     return true;
   } catch {
     return false;
@@ -138,7 +139,7 @@ function parseInlineRuns(text: string): MdRun[] {
 }
 
 export function parseMarkdownBlocks(markdown: string): MdBlock[] {
-  const lines = markdown.replace(/\r\n/g, "\n").split("\n");
+  const lines = formatFractionText(markdown).replace(/\r\n/g, "\n").split("\n");
   const blocks: MdBlock[] = [];
   let paragraphLines: string[] = [];
   let listItems: MdRun[][] = [];
