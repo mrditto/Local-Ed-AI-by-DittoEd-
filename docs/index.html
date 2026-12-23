@@ -260,11 +260,11 @@
   <p class="section-lede"><strong>Published in Microsoft Store · October 19, 2026.</strong> The Windows integrated build includes Qwen3.5-4B Q4_K_M and its native CPU runtime, so it can generate drafts without installing another AI application or downloading a model separately.</p>
   <div class="grid">
     <div class="card"><span class="card-tag">Included model</span><h3>Qwen3.5-4B</h3><p>The default model is bundled in the installer and loads from local package files. The Windows x64 package is approximately 2.73 GB. No dedicated GPU is required for its CPU runtime.</p></div>
-    <div class="card"><span class="card-tag">Tested locally</span><h3>Startup, history and recovery</h3><p>Development installation, bundled-model startup, retained history, response generation and cancellation/recovery have passed on our test computer. These checks do not establish accuracy for every task or compatibility with every PC.</p></div>
-    <div class="card"><span class="card-tag">Release status</span><h3>Published October 19, 2026</h3><p>Local Ed AI 1.0.3.0 passed Microsoft Store certification and is available now. App version remains 0.5.5. An earlier development build completed two prompts on an 8 GB computer; comprehensive 8 GB and 16 GB performance testing remains incomplete.</p></div>
+    <div class="card"><span class="card-tag">Tested locally</span><h3>Startup, history and recovery</h3><p>Development installation, bundled-model startup, retained history, response generation and cancellation/recovery have passed on our test computer. I ran Local Ed AI offline on nine laptops, from 8 GB budget models to 32 GB machines, and a prompt completed without an internet connection on each.</p><p>Speed varies by hardware. Formal speed benchmarking is still planned. These checks do not establish accuracy for every task or compatibility with every PC.</p></div>
+    <div class="card"><span class="card-tag">Release status</span><h3>Version 1.0.5.0 available now</h3><p>Local Ed AI 1.0.3.0 passed Microsoft Store certification. App version remains 0.5.5.</p><p>Version 1.0.5.0, with Goal Progress and the newer teacher tools, is now available in Microsoft Store.</p></div>
   </div>
   <p><a href="https://github.com/mrditto/Local-Ed-AI-by-DittoEd-/tree/codex/integrated-local-ai">View integrated development source</a> · <a href="https://github.com/mrditto/Local-Ed-AI-by-DittoEd-/actions/runs/38967153682">View successful Windows build</a></p>
-  <p><strong>Verified build:</strong> Store release 1.0.3.0 (app version 0.5.5), Windows x64. Locked dependency installation, typecheck, lint, inference/native tests, packaging and bundled-file verification passed on GitHub. Microsoft Store publication was verified separately.</p>
+  <p><strong>Earlier verified build:</strong> Store release 1.0.3.0 (app version 0.5.5), Windows x64. Locked dependency installation, typecheck, lint, inference/native tests, packaging and bundled-file verification passed on GitHub. Microsoft Store publication was verified separately.</p>
 </section>
 
 
@@ -330,6 +330,22 @@
       <h3>Reusable file library</h3>
       <p>Attach a document once — it's saved locally so you can reuse it in a future chat without re-uploading.</p>
     </div>
+    <div class="card">
+      <h3>Goal Progress</h3>
+      <p>Teacher-entered goals and dated observations, descriptive graphs, absence gaps, PDF/CSV reports and blank data collection sheets. The graph describes what the teacher entered; it does not use AI to score students or declare mastery.</p>
+    </div>
+    <div class="card">
+      <h3>Teacher tools</h3>
+      <p>Reteaching from student errors, small-group instruction, reading support, co-teaching briefs, assignment adaptation and IEP data collection.</p>
+    </div>
+    <div class="card">
+      <h3>Usability</h3>
+      <p>Readable fractions, improved Word/PDF tables, clearer startup information and recovery safeguards.</p>
+    </div>
+    <div class="card">
+      <h3>Teacher input preserved</h3>
+      <p>Prepared drafts keep teacher-entered details, the app calculates activity timing, and optional AI suggestions stay separate.</p>
+    </div>
   </div>
 </section>
 
@@ -372,8 +388,27 @@
 </div>
 
 <section class="section wrap">
+  <h2>Accessibility</h2>
+  <p>In December 2026 I ran an informal accessibility check (not a WCAG certification) on the home screen, IEP Form Assistant and Lesson Plan Builder: keyboard navigation, estimated contrast, Windows Narrator, 150% text size and exports. Most checks passed.</p>
+  <p>Fixes in progress: pop-up and file-picker focus, a clearer file-picker label, a larger draft area at large text sizes, heading tags in PDF exports, and clearer handling of unanswered checkboxes in IEP exports.</p>
+</section>
+
+<section class="section wrap">
+  <h2>Educator input</h2>
+  <p>At least 34 teachers in Allegany and Garrett counties, Maryland, along with CSTA fellows and members, shared requests, tried workflows or gave feedback. Garrett County administrators tried the app, which led to an invitation to lead the district's AI safety training. This is educator input, not a formal effectiveness study, and not an endorsement by any school system or CSTA.</p>
+</section>
+
+<section class="section wrap">
   <h2>What's next</h2>
   <p class="section-lede">Local Ed AI is under active, ongoing development.</p>
+  <div class="roadmap-item">
+    <span class="roadmap-status status-planned">Planned</span>
+    <div><strong>A voluntary, school-approved pilot</strong></div>
+  </div>
+  <div class="roadmap-item">
+    <span class="roadmap-status status-planned">Planned</span>
+    <div><strong>Formal speed benchmarking across school laptops.</strong></div>
+  </div>
   <div class="roadmap-item">
     <span class="roadmap-status status-progress">In progress</span>
     <div>
@@ -385,7 +420,7 @@
     <span class="roadmap-status">Published</span>
     <div>
       <strong>Published integrated Windows release</strong>
-      <p>Version 1.0.3.0 is published in Microsoft Store. Future work includes broader hardware testing and improvements to educator workflows.</p>
+      <p>Version 1.0.5.0 is published in Microsoft Store. Future work includes broader hardware testing and improvements to educator workflows.</p>
     </div>
   </div>
   <div class="roadmap-item">
