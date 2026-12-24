@@ -7,10 +7,9 @@ title: Download
 
 Local Ed AI is free and runs entirely offline on your own computer.
 
-- **Get the latest build:** [GitHub Releases](https://github.com/mrditto/Local-Ed-AI-by-DittoEd-/releases/latest)
-- **Browse all releases:** [Releases page](https://github.com/mrditto/Local-Ed-AI-by-DittoEd-/releases)
+- **Install the current Windows app:** [Microsoft Store](https://apps.microsoft.com/detail/9P36L75MD2NS)
 - **Read the source:** [GitHub repository](https://github.com/mrditto/Local-Ed-AI-by-DittoEd-)
 
-Windows builds of Local Ed AI are code-signed via the SignPath Foundation, which provides free code signing for open-source projects.
+The Microsoft Store release includes the default model and CPU runtime. Internet is needed for installation and updates; drafting with the included model works offline after installation. Review every AI-assisted draft before use.
 
 [← Back to home](./)
